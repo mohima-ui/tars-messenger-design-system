@@ -6,6 +6,10 @@ Written against the code at `app/design/page.tsx` (the design tool) and
 so where this document and the code disagree, the code is right and this is a
 bug report.
 
+**On-page launchers** (ask bars, buttons and the customer's own elements on
+their pages that open the messenger) have their own spec:
+[`ONPAGE.md`](ONPAGE.md) — settings in `/design` → Launcher → On your pages.
+
 Signed off at the design review on 11 September 2026. Six things are still
 open — they are at the end, and the first of them blocks the event schema.
 

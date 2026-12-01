@@ -1,0 +1,16 @@
+# Local-only work: kept out of the public demo deploy (tars-messenger-demo.vercel.app).
+/app/diwali
+/app/embed
+/app/onpage
+/app/voice/agents
+/app/voice/call
+/app/voice/bar
+/app/voice/typing
+/app/voice/looks
+/app/voice/cardbig
+/app/voice/cardtype
+/components/launcher/Fireworks.tsx
+/public/diwali
+/public/voice
+/docs/DIWALI.md
+/docs/EMBED.md

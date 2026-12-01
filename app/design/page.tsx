@@ -5,6 +5,7 @@ import {
   type SuggestionState,
 } from "@/components/configure/ConfigurePanel";
 import { DashboardRails } from "@/components/dashboard/DashboardRails";
+import { ONPAGE_INFO, OnPageGuide, OnPageList, useOnPageList } from "@/components/onpage/OnPage";
 import {
   SEARCH_DOCS_INPUT,
   SEARCH_DOCS_OUTPUT,
@@ -4222,7 +4223,22 @@ function LauncherControls({
           </div>
         )}
       </Group>
+
+      {/* ── ON YOUR PAGES — launchers on the client's own pages (ask bars,
+             buttons, their own elements) that open this messenger. Last, as
+             its own group, so it never splits the corner launcher's
+             settings; each launcher is edited in its own window. */}
+      <OnPageGroup />
     </div>
+  );
+}
+
+function OnPageGroup() {
+  const [list, setList] = useOnPageList();
+  return (
+    <Group title="On your pages" info={ONPAGE_INFO} action={<OnPageGuide />}>
+      <OnPageList list={list} setList={setList} />
+    </Group>
   );
 }
 
