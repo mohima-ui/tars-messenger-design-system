@@ -52,7 +52,7 @@ Placement and Placeholder).
 | Part | Spec |
 |---|---|
 | Group title | `ON YOUR PAGES`, the Design page's own `Group` (11px uppercase, collapsible). No count badge |
-| ⓘ beside the title | "Put the chat inside your pages: an ask bar in a hero, a button on a pricing card, help beside a form. They use this Launcher style and continue the same conversation." (prod's wording) |
+| ⓘ beside the title | "Put the chat inside your pages: an ask bar in a hero, a button on a pricing card, help beside a form. They use this Launcher style and continue the same conversation." |
 | Guide | 📖 `BookOpen` 14px beside the chevron, grey `#B8B8B8` → `#6D33AA` on hover, tooltip "Read the guide" |
 | Card per launcher | 8×8 icon tile (`#F8F4FF` / `#6D33AA`), name (12.5px medium, truncates), status line, on/off switch, ⋯ menu |
 | Status line (11px) | live: green dot + "Live · all pages" / "Live · 1 page" / "Live · N pages"; not found yet: amber dot + "Not on your site yet"; off: grey "Off" |
@@ -208,7 +208,7 @@ normal column → Below it · many repeated elements or a grid → An element.**
 | Both | always there, until the messenger window opens |
 | Replace | removed on those pages (never shown) |
 
-**Typed text carries over** (prod's rule): text typed into the on-page
+**Typed text carries over**: text typed into the on-page
 Composer and not yet sent appears in the floating launcher when it takes over,
 and the other way round. Not built in the `/onpage` prototype yet.
 
