@@ -136,7 +136,7 @@ function Group({ title, children, hint, info }: { title: string; children: React
             /* hover only, as the Design page's own ⓘ */
             <span className="group/info flex items-center" onClick={(e) => e.stopPropagation()}>
               <Info className="size-3.5 cursor-help text-[#B8B8B8]" strokeWidth={2} aria-label={info} />
-              <span className="pointer-events-none absolute left-0 top-full z-20 mt-1 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{info}</span>
+              <span className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{info}</span>
             </span>
           )}
         </span>
@@ -156,7 +156,7 @@ function Tip({ text }: { text: string }) {
   return (
     <span className="group/info flex items-center">
       <Info className="size-3.5 cursor-help text-[#B8B8B8]" strokeWidth={2} aria-label={text} />
-      <span className="pointer-events-none absolute left-0 top-full z-20 mt-1 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{text}</span>
+      <span className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{text}</span>
     </span>
   );
 }
@@ -228,7 +228,7 @@ export function Row({ label, hint, info, children }: { label: string; hint?: str
           {info && (
             <span className="group/info flex items-center">
               <Info className="size-3.5 cursor-help text-[#B8B8B8]" strokeWidth={2} aria-label={info} />
-              <span className="pointer-events-none absolute left-0 top-full z-20 mt-1 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] leading-snug text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{info}</span>
+              <span className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] leading-snug text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{info}</span>
             </span>
           )}
         </div>
@@ -426,7 +426,7 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
                           Message
                           <span className="group/info flex items-center">
                             <Info className="size-3.5 cursor-help text-[#B8B8B8]" strokeWidth={2} aria-label="Use {name}-style words to fill in from your page (set in Add to your site)." />
-                            <span className="pointer-events-none absolute left-0 top-full z-20 mt-1 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal leading-snug text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">Use {"{name}"}-style words to fill in from your page (set in Add to your site).</span>
+                            <span className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal leading-snug text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">Use {"{name}"}-style words to fill in from your page (set in Add to your site).</span>
                           </span>
                         </label>
                         <Field value={l.message} onChange={(v) => set("message", v)} placeholder="I'd like to know about {name}" />
