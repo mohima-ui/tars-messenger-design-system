@@ -97,7 +97,7 @@ export function OnPageGuide() {
   );
 }
 
-export const ONPAGE_INFO = "Ask bars and buttons on your own pages that open the chat, and can ask a question for the visitor. Each one needs a line of code on your site.";
+export const ONPAGE_INFO = "Put the chat inside your pages: an ask bar in a hero, a button on a pricing card, help beside a form. They use this Launcher style and continue the same conversation.";
 
 /* the Style tiles' little pictures, as prod draws them: a bar with a send
    dot, a filled pill, a dashed box. Purple when chosen, grey when not. */
@@ -151,7 +151,21 @@ function Group({ title, children, hint, info }: { title: string; children: React
     </section>
   );
 }
-const Label = ({ children }: { children: ReactNode }) => <label className="mb-1.5 block text-[12px] font-medium text-[#555]">{children}</label>;
+/* the tooltips' copy is prod's own (Bhukya's build), word for word */
+function Tip({ text }: { text: string }) {
+  return (
+    <span className="group/info flex items-center">
+      <Info className="size-3.5 cursor-help text-[#B8B8B8]" strokeWidth={2} aria-label={text} />
+      <span className="pointer-events-none absolute left-0 top-full z-20 mt-1 w-max max-w-[250px] rounded-md bg-[#333] px-2 py-1 text-[11px] font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-md transition-opacity group-hover/info:opacity-100">{text}</span>
+    </span>
+  );
+}
+const Label = ({ children, info }: { children: ReactNode; info?: string }) => (
+  <label className="relative mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-[#555]">
+    {children}
+    {info && <Tip text={info} />}
+  </label>
+);
 const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11px] leading-snug" style={{ color: FAINT }}>{children}</p>;
 export function Field({ value, onChange, placeholder, mono }: { value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean }) {
   return <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`h-9 w-full rounded-lg border px-3 text-[13px] outline-none placeholder:text-[#B5B5BD] focus:border-[#C9C9C9] ${mono ? "font-mono text-[12px]" : ""}`} style={{ borderColor: OFF_BORDER, color: INK }} />;
@@ -237,7 +251,7 @@ function Chips({ items, set }: { items: string[]; set: (v: string[]) => void }) 
         ))}
         {items.length < 4 && (
           <div className="flex min-w-[190px] flex-1 items-center">
-            <input value={d} onChange={(e) => setD(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && d.trim()) { set([...items, d.trim()]); setD(""); } }} placeholder={items.length ? "" : "e.g. Is this covered by insurance?"} className="h-7 min-w-0 flex-1 bg-transparent px-1.5 text-[12.5px] outline-none placeholder:text-[#B5B5BD]" />
+            <input value={d} onChange={(e) => setD(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && d.trim()) { set([...items, d.trim()]); setD(""); } }} placeholder={items.length ? "" : "Add a suggestion"} className="h-7 min-w-0 flex-1 bg-transparent px-1.5 text-[12.5px] outline-none placeholder:text-[#B5B5BD]" />
             {/* only once there's something to add */}
             {d.trim() && <span className="shrink-0 pr-1 text-[11px] font-medium" style={{ color: ON_INK }}>Press Enter ↵</span>}
           </div>
@@ -369,7 +383,7 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
                   {l.kind === "bar" && (
                     <div className="mt-3 space-y-3">
                       <div><Label>Placeholder</Label><Field value={l.placeholder} onChange={(v) => set("placeholder", v)} /></div>
-                      <div><Label>Suggestions</Label><Chips items={l.suggestions} set={(v) => set("suggestions", v)} /></div>
+                      <div><Label info="Shown under the bar. A click sends the suggestion as the first message.">Suggestions</Label><Chips items={l.suggestions} set={(v) => set("suggestions", v)} /></div>
                     </div>
                   )}
                   {l.kind === "button" && <div className="mt-3"><Label>Label</Label><Field value={l.label} onChange={(v) => set("label", v)} /></div>}
@@ -385,8 +399,8 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
                     <Label>Size</Label>
                     <Seg value={l.size} onChange={(v) => set("size", v)} options={[{ v: "s", label: "Small" }, { v: "m", label: "Medium" }, { v: "l", label: "Large" }]} />
                     <div className="mt-2">
-                      <Row label="Fill the container" hint="Stretch to the width of its section"><Toggle on={l.full} set={(v) => set("full", v)} /></Row>
-                      <Row label="On a dark section" hint="Use the light version on a dark section"><Toggle on={l.dark} set={(v) => set("dark", v)} /></Row>
+                      <Row label="Fill the container" info="Off keeps it up to 420px wide."><Toggle on={l.full} set={(v) => set("full", v)} /></Row>
+                      <Row label="On a dark section" info="Use when the launcher sits on a dark background."><Toggle on={l.dark} set={(v) => set("dark", v)} /></Row>
                     </div>
                   </Group>
                 )}
@@ -439,25 +453,25 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
                     </div>
                   )}
                 </Group>
-                <Group title="Floating launcher">
+                <Group title="Floating launcher" info="Hand-off hides the floating launcher while this one is on screen. Both keeps it. Replace removes it on these pages. Text typed in one carries over to the other.">
                   <Cards
                     value={l.corner}
                     onChange={(v) => set("corner", v)}
                     options={[
-                      { v: "hide", label: "Hand-off", sub: "The corner launcher shows once this scrolls out of view", icon: <ArrowLeftRight className="size-4" /> },
-                      { v: "both", label: "Both", sub: "Both stay on screen together", icon: <Layers className="size-4" /> },
-                      { v: "replace", label: "Replace", sub: "This takes the corner launcher's place on these pages", icon: <Replace className="size-4" /> },
+                      { v: "hide", label: "Hand-off", icon: <ArrowLeftRight className="size-4" /> },
+                      { v: "both", label: "Both", icon: <Layers className="size-4" /> },
+                      { v: "replace", label: "Replace", icon: <Replace className="size-4" /> },
                     ]}
                   />
                 </Group>
-                <Group title="Conversation">
+                <Group title="Conversation" info="Continue keeps the visitor's current conversation. New if different starts a new one unless the current one was started from this launcher, which suits one launcher per product. Always new starts one on every click. Each new conversation counts toward your plan. An element's data-tars-conversation overrides this.">
                   <Cards
                     value={l.convo}
                     onChange={(v) => set("convo", v)}
                     options={[
-                      { v: "continue", label: "Continue", sub: "Picks up where the visitor left off", icon: <MessageCircle className="size-4" /> },
-                      { v: "new-question", label: "New if different", sub: "A new chat when the question is different", icon: <RefreshCw className="size-4" /> },
-                      { v: "always-new", label: "Always new", sub: "Every click starts fresh", icon: <Plus className="size-4" /> },
+                      { v: "continue", label: "Continue", icon: <MessageCircle className="size-4" /> },
+                      { v: "new-question", label: "New if different", icon: <RefreshCw className="size-4" /> },
+                      { v: "always-new", label: "Always new", icon: <Plus className="size-4" /> },
                     ]}
                   />
                 </Group>
@@ -481,7 +495,7 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
                     </div>
                   )}
                 </Group>
-                <Group title="Add to your site" info={l.kind === "element" ? "Add the attribute to your own element. Your developer can do this in a minute." : "Put this where the launcher should appear. We draw the rest."}>
+                <Group title="Add to your site" info={l.kind === "element" ? "Add the attribute to your own element. Your developer can do this in a minute." : "Leave the element empty. Tars renders inside it in its own isolated layer, so your CSS can't leak in. The Tars script you already have does the rest."}>
                   <Seg value={lang} onChange={setLang} options={[{ v: "react", label: "React" }, { v: "html", label: "HTML" }]} />
                   <div className="relative mt-2 rounded-lg border bg-[#FAFAFB] p-3" style={{ borderColor: OFF_BORDER }}>
                     <pre className="whitespace-pre-wrap break-words pr-7 font-mono text-[11.5px] leading-relaxed" style={{ color: INK }}>{code}</pre>

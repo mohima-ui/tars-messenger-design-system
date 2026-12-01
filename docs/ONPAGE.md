@@ -52,7 +52,7 @@ Placement and Placeholder).
 | Part | Spec |
 |---|---|
 | Group title | `ON YOUR PAGES`, the Design page's own `Group` (11px uppercase, collapsible). No count badge |
-| ⓘ beside the title | "Ask bars and buttons on your own pages that open the chat, and can ask a question for the visitor. Each one needs a line of code on your site." |
+| ⓘ beside the title | "Put the chat inside your pages: an ask bar in a hero, a button on a pricing card, help beside a form. They use this Launcher style and continue the same conversation." (prod's wording) |
 | Guide | 📖 `BookOpen` 14px beside the chevron, grey `#B8B8B8` → `#6D33AA` on hover, tooltip "Read the guide" |
 | Card per launcher | 8×8 icon tile (`#F8F4FF` / `#6D33AA`), name (12.5px medium, truncates), status line, on/off switch, ⋯ menu |
 | Status line (11px) | live: green dot + "Live · all pages" / "Live · 1 page" / "Live · N pages"; not found yet: amber dot + "Not on your site yet"; off: grey "Off" |
@@ -76,19 +76,27 @@ preview on the right. **One scrolling column, no steps.** Every section folds
 save** — no second "Save Changes" on the page for launchers.
 
 **Controls rule.** Small **cards** (icon + label, three across) for Style,
-On click, Opens at, Floating launcher, Conversation — each shows the
-**selected option's one-line description under the row**, instead of an ⓘ.
-Grey **segmented switches** for Opens, Size, Height, Pages, React/HTML.
-On/off toggles use the small switch.
+On click, Opens at, Floating launcher, Conversation. Grey **segmented
+switches** for Opens, Size, Height, Pages, React/HTML. On/off toggles use the
+small switch.
+
+**Explanations are prod's.** Wherever prod (Bhukya's build) has an ⓘ, the
+design uses **its wording, word for word**, and drops any description of our
+own for that setting. Matched so far: On your pages, Suggestions, Fill the
+container, On a dark section, Floating launcher, Conversation, Add to your
+site (Composer / Button). Not yet matched — still our wording, to be swapped
+for prod's: Style, Fit, Opens, On click, Send page context, Opens at, Height,
+Add to your site (Your element). Those show the selected option's one-line
+description under the row until then.
 
 Sections, in order:
 
 | Section | Control | Options (default **bold**) and the line shown under them |
 |---|---|---|
 | **Style** | cards with prod's pictures (a bar with a send dot · a filled pill · a dashed box); purple when chosen | **Composer** "An ask bar" · Button "One call to action" · Your element "A button you have" |
-| ↳ Composer | fields | Placeholder (**"Ask me anything…"**), Suggestions — chips input, max **4**, Enter adds; once typing, **"Press Enter ↵"** shows inside the field in the accent |
+| ↳ Composer | fields | Placeholder (**"Ask me anything…"**). Suggestions — ⓘ "Shown under the bar. A click sends the suggestion as the first message."; chips input, empty placeholder "Add a suggestion", max **4**, Enter adds; once typing, **"Press Enter ↵"** shows inside the field in the accent |
 | ↳ Button / Your element | field | **Label** (both styles use the same word) |
-| **Fit** *(not for Your element)* | switch + toggles | Size Small / **Medium** / Large · Fill the container (**off**) "Stretch to the width of its section" · On a dark section (**off**) "Use the light version on a dark section" |
+| **Fit** *(not for Your element)* | switch + toggles | Size Small / **Medium** / Large · Fill the container (**off**), ⓘ "Off keeps it up to 420px wide." · On a dark section (**off**), ⓘ "Use when the launcher sits on a dark background." |
 | **On click** *(not for Composer)* | cards | **Open chat** "The visitor starts the conversation" · Ask "Opens the chat and sends your message" · Voice "Opens straight into a call" |
 | ↳ Ask | field | **Message**, ⓘ "Use {name}-style words to fill in from your page (set in Add to your site)." |
 | ↳ | toggle | **Send page context** (**on**), ⓘ "The page title and link go with it, so the agent knows where they are" |
@@ -96,10 +104,10 @@ Sections, in order:
 | ↳ In place | cards | **Its spot** "The chat takes the launcher's place" · Below it "The chat opens under the launcher" · An element "Anywhere on the page, by its ID" |
 | ↳ An element | field | Element ID, mono, placeholder `#chat-slot` |
 | ↳ In place | switch | Height Short / **Medium** / Tall |
-| **Floating launcher** | cards | **Hand-off** "The corner launcher shows once this scrolls out of view" · Both "Both stay on screen together" · Replace "This takes the corner launcher's place on these pages" |
-| **Conversation** | cards | **Continue** "Picks up where the visitor left off" · New if different "A new chat when the question is different" · Always new "Every click starts fresh" |
+| **Floating launcher** | cards | **Hand-off** · Both · Replace. ⓘ "Hand-off hides the floating launcher while this one is on screen. Both keeps it. Replace removes it on these pages. Text typed in one carries over to the other." |
+| **Conversation** | cards | **Continue** · New if different · Always new. ⓘ "Continue keeps the visitor's current conversation. New if different starts a new one unless the current one was started from this launcher, which suits one launcher per product. Always new starts one on every click. Each new conversation counts toward your plan. An element's data-tars-conversation overrides this." |
 | **Pages** | switch | **All pages** / Only some → rows of "URL contains [ ]", "+ Add a page" |
-| **Add to your site** | switch + code | **React** / HTML, full-width code block with a copy button (✓ for 1.5s). ⓘ "Put this where the launcher should appear. We draw the rest." — for Your element: "Add the attribute to your own element. Your developer can do this in a minute." |
+| **Add to your site** | switch + code | **React** / HTML, full-width code block with a copy button (✓ for 1.5s). ⓘ (Composer / Button) "Leave the element empty. Tars renders inside it in its own isolated layer, so your CSS can't leak in. The Tars script you already have does the rest." — for Your element, still ours: "Add the attribute to your own element. Your developer can do this in a minute." |
 
 **The code it shows.** The ID is type-neutral (`tars_xxxx`) — prod's
 `olp_composer_…` kept saying "composer" after the style changed.
@@ -198,7 +206,11 @@ normal column → Below it · many repeated elements or a grid → An element.**
 |---|---|
 | **Hand-off** | hidden while the on-page launcher is on screen (IntersectionObserver, threshold 0.05); appears once it scrolls away, hides again on the way back |
 | Both | always there, until the messenger window opens |
-| Replace | never shown on those pages |
+| Replace | removed on those pages (never shown) |
+
+**Typed text carries over** (prod's rule): text typed into the on-page
+Composer and not yet sent appears in the floating launcher when it takes over,
+and the other way round. Not built in the `/onpage` prototype yet.
 
 The corner launcher is 44 round, accent, navy icon.
 
@@ -242,8 +254,8 @@ whole 5-second ADHD answer.
 1. **Status ("Live" / "Not on your site yet").** Needs the script to report
    which launcher IDs it found on which pages. If that can't ship, drop the
    status line rather than show a guess.
-2. **Replace** — the wording here is our reading of Bhukya's intent ("this
-   takes the corner launcher's place on these pages"). Confirm, or remove it.
+2. ~~**Replace**~~ — settled by prod's tooltip: it removes the floating
+   launcher on these pages.
 3. **Off hides the customer's own element.** Confirm clients are fine with our
    script hiding their element when the launcher is switched off.
 4. **Your element · Its spot on a small element** (a link in a card footer):
