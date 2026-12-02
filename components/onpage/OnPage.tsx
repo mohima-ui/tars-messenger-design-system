@@ -352,6 +352,7 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
   const [l, setL] = useState(start);
   const [lang, setLang] = useState<"html" | "react">("react");
   const [copied, setCopied] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
   const set = <K extends keyof Launcher>(k: K, v: Launcher[K]) => setL((x) => ({ ...x, [k]: v }));
   const setKind = (k: Kind) => setL((x) => ({ ...x, kind: k, name: /^(Composer|Button|Your element) \d+$/.test(x.name) ? x.name.replace(/^(Composer|Button|Your element)/, KIND[k].label) : x.name }));
   const code =
@@ -369,7 +370,14 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
         {/* header: the name, as prod */}
         <div className="flex h-14 shrink-0 items-center gap-3 border-b px-5" style={{ borderColor: LINE }}>
           {/* the name, edited right in the heading */}
-          <input value={l.name} onChange={(e) => set("name", e.target.value)} placeholder={KIND[l.kind].label} aria-label="Name" className="-ml-1.5 min-w-0 flex-1 rounded-md px-1.5 py-1 text-[15px] font-semibold outline-none transition-colors placeholder:text-[#B5B5BD] hover:bg-[#F6F6F7] focus:bg-[#F6F6F7]" style={{ color: INK }} />
+          <input value={l.name} onChange={(e) => set("name", e.target.value)} placeholder={KIND[l.kind].label} aria-label="Name" size={Math.max(8, (l.name || KIND[l.kind].label).length)} className="-ml-1.5 min-w-0 rounded-md px-1.5 py-1 text-[15px] font-semibold outline-none transition-colors placeholder:text-[#B5B5BD] hover:bg-[#F6F6F7] focus:bg-[#F6F6F7]" style={{ color: INK }} />
+          {/* the ID, as prod shows it, with a copy button; type-neutral, so it
+              doesn't say "composer" for a button */}
+          <button onClick={() => { navigator.clipboard?.writeText(l.id); setIdCopied(true); setTimeout(() => setIdCopied(false), 1500); }} title="Copy ID" aria-label={`Copy ID ${l.id}`} className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#F4F4F5] px-2 py-1 font-mono text-[12px] transition-colors hover:bg-[#ECECEF]" style={{ color: MUTED }}>
+            {l.id}
+            {idCopied ? <Check className="size-3.5 text-[#3C8D45]" /> : <Copy className="size-3.5" />}
+          </button>
+          <span className="flex-1" />
           <button onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-full hover:bg-[#F4F4F5]"><X className="size-4" style={{ color: MUTED }} /></button>
         </div>
 
@@ -514,6 +522,8 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
 
         {/* footer: one save */}
         <div className="flex h-14 shrink-0 items-center justify-end gap-2 border-t px-5" style={{ borderColor: LINE }}>
+          {/* as prod: the editor adds to the draft; the page's Save Changes publishes */}
+          <span className="mr-1 text-[12px]" style={{ color: MUTED }}>Publishes with Save Changes</span>
           <button onClick={onClose} className="h-9 rounded-lg border px-4 text-[13px] font-medium" style={{ borderColor: OFF_BORDER, color: INK }}>Cancel</button>
           <button onClick={() => onSave(l)} className="h-9 rounded-lg px-4 text-[13px] font-medium text-white" style={{ background: ACCENT }}>{isNew ? "Add launcher" : "Save"}</button>
         </div>
@@ -656,6 +666,23 @@ const SEED: Launcher[] = [
   { ...fresh(2), id: "tars_q9fa", name: "“Is this a fit?” on clinicians", kind: "element", label: "Is this a fit?", click: "ask", message: "Is {name} a fit for my child?", convo: "new-question", pages: "some", rules: ["/clinicians"], status: "live", corner: "both" },
   { ...fresh(3), id: "tars_s4le", name: "Talk to sales", kind: "button", label: "Talk to us", click: "ask", message: "I'd like to talk to someone about care", status: "waiting" },
 ];
+/* for the Design page: launchers are part of its draft, published with
+   Save Changes like every other setting */
+export const ONPAGE_SEED = SEED;
+export function loadOnPage(): Launcher[] | null {
+  try {
+    const raw = localStorage.getItem(STORE);
+    return raw ? (JSON.parse(raw) as Launcher[]) : null;
+  } catch {
+    return null;
+  }
+}
+export function storeOnPage(list: Launcher[]) {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(list));
+  } catch {}
+}
+
 export function useOnPageList() {
   const [list, setRaw] = useState<Launcher[]>(SEED);
   useEffect(() => {

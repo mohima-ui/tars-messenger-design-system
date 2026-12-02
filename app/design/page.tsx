@@ -5,7 +5,7 @@ import {
   type SuggestionState,
 } from "@/components/configure/ConfigurePanel";
 import { DashboardRails } from "@/components/dashboard/DashboardRails";
-import { ONPAGE_INFO, OnPageGuide, OnPageList, useOnPageList } from "@/components/onpage/OnPage";
+import { ONPAGE_INFO, ONPAGE_SEED, OnPageGuide, OnPageList, loadOnPage, storeOnPage, type Launcher as OnPageLauncher } from "@/components/onpage/OnPage";
 import {
   SEARCH_DOCS_INPUT,
   SEARCH_DOCS_OUTPUT,
@@ -1962,6 +1962,9 @@ export default function DesignPage() {
   const [siteShot, setSiteShot] = useState<SiteShot | null>(null);
 
   const [rawLauncher, setLauncher] = useState<LauncherSettings>(DEFAULT_LAUNCHER);
+  /* the on-page launchers are part of the draft: added or edited in their
+     editor, published with Save Changes like everything else */
+  const [onpage, setOnpage] = useState<OnPageLauncher[]>(ONPAGE_SEED);
   /* Every field present, always: settings held from before a field existed
      (a live reload, or a saved design from an older version) take the
      default for it instead of reading as undefined — which is how "Open
@@ -2000,6 +2003,7 @@ export default function DesignPage() {
       thinkMarkSrc,
       thinkLabel,
       launcher,
+      onpage,
     }),
     [
       name,
@@ -2021,6 +2025,7 @@ export default function DesignPage() {
       thinkMarkSrc,
       thinkLabel,
       launcher,
+      onpage,
     ],
   );
   const [saved, setSaved] = useState(current);
@@ -2029,8 +2034,17 @@ export default function DesignPage() {
 
   const handleSave = useCallback(() => {
     setSaved(current);
+    storeOnPage(current.onpage);
     setJustSaved(true);
   }, [current]);
+  /* the published on-page launchers, read after mount (the server has none) */
+  useEffect(() => {
+    const l = loadOnPage();
+    if (!l) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOnpage(l);
+    setSaved((s) => ({ ...s, onpage: l }));
+  }, []);
 
   const handleDiscard = () => {
     setName(saved.name);
@@ -2051,6 +2065,7 @@ export default function DesignPage() {
     setThinkMarkSrc(saved.thinkMarkSrc);
     setThinkLabel(saved.thinkLabel);
     setLauncher(saved.launcher);
+    setOnpage(saved.onpage);
   };
 
   // clear the "Saved ✓" flash after a moment
@@ -2257,6 +2272,8 @@ export default function DesignPage() {
                   setSiteShot={setSiteShot}
                   device={device}
                   accent={accent}
+                  onpage={onpage}
+                  setOnpage={setOnpage}
                 />
               )}
 
@@ -3580,6 +3597,8 @@ function LauncherControls({
   setSiteShot,
   device,
   accent,
+  onpage,
+  setOnpage,
 }: {
   s: LauncherSettings;
   set: (patch: Partial<LauncherSettings>) => void;
@@ -3603,6 +3622,8 @@ function LauncherControls({
   /* the swatches draw themselves in the tenant's own colour, so picking a style
      shows what it will actually look like rather than a generic purple */
   accent: string;
+  onpage: OnPageLauncher[];
+  setOnpage: (f: (xs: OnPageLauncher[]) => OnPageLauncher[]) => void;
 }) {
   const isComposer = s.type === "composer";
   const isMobile = device === "mobile";
@@ -4228,13 +4249,12 @@ function LauncherControls({
              buttons, their own elements) that open this messenger. Last, as
              its own group, so it never splits the corner launcher's
              settings; each launcher is edited in its own window. */}
-      <OnPageGroup />
+      <OnPageGroup list={onpage} setList={setOnpage} />
     </div>
   );
 }
 
-function OnPageGroup() {
-  const [list, setList] = useOnPageList();
+function OnPageGroup({ list, setList }: { list: OnPageLauncher[]; setList: (f: (xs: OnPageLauncher[]) => OnPageLauncher[]) => void }) {
   return (
     <Group title="On your pages" info={ONPAGE_INFO} action={<OnPageGuide />}>
       <OnPageList list={list} setList={setList} />

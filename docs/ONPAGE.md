@@ -70,10 +70,13 @@ preview on the right. **One scrolling column, no steps.** Every section folds
 (title + chevron, open by default).
 
 **Header:** the launcher's name, **editable in place** (hover/focus
-`#F6F6F7`; empty → shows the style as placeholder), and ×. No ID here.
+`#F6F6F7`; empty → shows the style as placeholder), then the **ID** as a grey
+mono chip (`tars_xxxx`) that copies on click (✓ for 1.5s), as in prod, and ×.
 
-**Footer:** Cancel · **Add launcher** (new) / **Save** (existing). **One
-save** — no second "Save Changes" on the page for launchers.
+**Footer:** "Publishes with Save Changes" · Cancel · **Add launcher** (new) /
+**Save** (existing). As in prod, the editor only updates the list as a draft;
+the Design page's **Save Changes** publishes it, and **Discard** undoes it,
+the same as every other setting on the page.
 
 **Controls rule.** Small **cards** (icon + label, three across) for Style,
 On click, Opens at, Floating launcher, Conversation. Grey **segmented
@@ -128,8 +131,8 @@ Sections, in order:
 **Preview.** A page skeleton with the launcher in its hero; click it to see it
 open the way the settings say. Desktop only (no device switch in the editor).
 
-**Removed from prod's editor:** the ID chip in the header, the Status section
-and "ID · Full guide" line, step tabs, the second save, ⓘ on every label.
+**Removed from prod's editor:** the Status section
+and "ID · Full guide" line, step tabs, ⓘ on every label.
 
 ---
 
