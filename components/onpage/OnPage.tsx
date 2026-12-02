@@ -341,7 +341,6 @@ function Preview({ l, device }: { l: Launcher; device: "desktop" | "mobile" }) {
       )}
       {open && l.opens === "floating" && <div className="absolute bottom-4 right-4 w-[300px] max-w-[calc(100%-32px)]" style={{ animation: "op-up 260ms cubic-bezier(0.16,1,0.3,1) both" }}>{chat}</div>}
       {corner && <div className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full text-white shadow-lg" style={{ background: ACCENT }}><MessageCircle className="size-5" /></div>}
-      {!open && <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-2.5 py-1 text-[10.5px] text-white">Click it to try</div>}
     </div>
   );
 }
@@ -370,7 +369,12 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
         {/* header: the name, as prod */}
         <div className="flex h-14 shrink-0 items-center gap-3 border-b px-5" style={{ borderColor: LINE }}>
           {/* the name, edited right in the heading */}
-          <input value={l.name} onChange={(e) => set("name", e.target.value)} placeholder={KIND[l.kind].label} aria-label="Name" size={Math.max(8, (l.name || KIND[l.kind].label).length)} className="-ml-1.5 min-w-0 rounded-md px-1.5 py-1 text-[15px] font-semibold outline-none transition-colors placeholder:text-[#B5B5BD] hover:bg-[#F6F6F7] focus:bg-[#F6F6F7]" style={{ color: INK }} />
+          {/* the name sizes itself to its text (a hidden twin sets the width),
+              up to 480 wide, so it's never cut off */}
+          <span className="inline-grid min-w-[80px] max-w-[480px]">
+            <span aria-hidden className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-1.5 py-1 text-[15px] font-semibold">{(l.name || KIND[l.kind].label) + "  "}</span>
+            <input value={l.name} onChange={(e) => set("name", e.target.value)} placeholder={KIND[l.kind].label} aria-label="Name" className="col-start-1 row-start-1 -ml-1.5 w-full min-w-0 rounded-md px-1.5 py-1 text-[15px] font-semibold outline-none transition-colors placeholder:text-[#B5B5BD] hover:bg-[#F6F6F7] focus:bg-[#F6F6F7]" style={{ color: INK }} />
+          </span>
           {/* the ID, as prod shows it, with a copy button; type-neutral, so it
               doesn't say "composer" for a button */}
           <button onClick={() => { navigator.clipboard?.writeText(l.id); setIdCopied(true); setTimeout(() => setIdCopied(false), 1500); }} title="Copy ID" aria-label={`Copy ID ${l.id}`} className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#F4F4F5] px-2 py-1 font-mono text-[12px] transition-colors hover:bg-[#ECECEF]" style={{ color: MUTED }}>
