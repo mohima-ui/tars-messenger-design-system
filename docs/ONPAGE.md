@@ -10,7 +10,7 @@ the review on **Dec 11, 2026**.
 |---|---|
 | Settings (the editor) | Design → Launcher tab → **On your pages**. Live: https://tars-messenger-demo.vercel.app/design. Local: `/design/v2` |
 | Code | `components/onpage/EditorV2.tsx` (editor), `components/onpage/OnPage.tsx` (list, preview, `colorsFor()`) |
-| On a site (exploration) | `/onpage/brightline`, local only. It also shows the Version 2 options (§10) |
+| On a site (exploration) | Desktop: http://localhost:3000/onpage/brightline. It also shows the Version 2 options (§10)<br>Phone: http://localhost:3000/onpage/mobile, this release's options on a 390 × 844 phone<br>Both local only: run the repo with `npm run dev` |
 
 Where this document and `EditorV2.tsx` disagree, the code is right and this
 is a bug report. Items marked **Build** are rules the prototype doesn't
@@ -571,9 +571,6 @@ one closes any other.
 
 1. **Status ("Live" / "Not on your site yet")** needs the script to report which launcher IDs it found on which pages. If that can't ship, drop the status line rather than guess.
 2. **Off hides the customer's own element.** Confirm clients are fine with it.
-3. **Name for "Your element"**: candidates *Ask link* (preferred), *Ask anywhere*, *Ask trigger*.
-4. **Mobile** for the on-site half isn't designed yet.
-5. **Branding** on the Ask bar (e.g. "Powered by Tars"): not decided.
 
 ---
 
@@ -585,5 +582,6 @@ components/onpage/OnPage.tsx        list, preview, colorsFor(), Launcher type
 app/design/page.tsx                 OnPageGroup (Launcher tab); CORNERS scale
 components/onpage/LauncherUI.tsx    on-site pieces: Ask bar, button, chat
 app/onpage/brightline/page.tsx      every configuration on a real-looking page (local)
+app/onpage/mobile/page.tsx          the same launchers on a phone (local): /onpage/mobile
 app/onpage/opens/page.tsx           opening styles gallery (local)
 ```
