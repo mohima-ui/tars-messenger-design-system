@@ -219,7 +219,15 @@ Fill the container off: Ask bar up to 420 wide; Ask button hugs its label
 | Send | fill `ACCENT`, arrow `ON_ACCENT`; square `height − 10`, 5px from the right | **control − 5** |
 | Suggestions | fill `CHIP`, text `INK`, no border. Hover: fill `CHIP_HOVER`, 1px border `CHIP_EDGE`. 8px under the bar, 8px apart, aligned per setting | **chip** |
 | Section background | panel fill `PANEL`, 20px padding around the bar and suggestions | **panel** |
-| Dark background | bar `rgba(255,255,255,.08)` + 1px `rgba(255,255,255,.2)`; icon and links `ON_DARK`; typed text white, placeholder `rgba(255,255,255,.75)`; suggestions: no fill, white text, 1px `rgba(255,255,255,.25)`. Send unchanged | as above |
+| Dark background | See **§6.6**: bar white 8% with a white border, icon `ON_DARK`, white text, outlined white suggestions, send unchanged | as above |
+
+The three backgrounds, with Brightline's accent `#FFA300` (Soft corners):
+
+| Background | Looks like |
+|---|---|
+| **None** | ![Ask bar, Background None](images/onpage/ask-bar-none.png) |
+| **Section** | ![Ask bar, Background Section](images/onpage/ask-bar-section.png) |
+| **Dark** | ![Ask bar, Background Dark](images/onpage/ask-bar-dark.png) |
 
 ### 5.3 Ask button
 
@@ -331,7 +339,7 @@ Decided from the accent's WCAG relative luminance *Y*: white if
 
 1. **Never the raw accent for text** on white or a tint. Use `INK`.
 2. **Never white text on a light accent.** Text on an accent background is always `ON_ACCENT`.
-3. **On a dark background**, text, icons and borders use `ON_DARK`, never the raw accent. Accent backgrounds (send, Filled button) stay `ACCENT`.
+3. **On a dark background**, text, icons and borders use white or `ON_DARK`, never the raw accent. Accent backgrounds (send, Filled button) stay `ACCENT`. Full rule in §6.6.
 4. **Borders are light, text is dark.** `BAR_EDGE` and `CHIP_EDGE` are light shades; `INK` is a dark one. The Stroke button is the exception: its border is `INK`, so border and label match.
 5. **Build: suggestion text on hover.** With `INK` as above, text on `CHIP_HOVER` falls just under 4.5 : 1 for bright reds and oranges (§6.5). For suggestion text, cap `INK`'s lightness at **0.45**: `oklch(from var(--accent) clamp(0.28, calc(l * 0.8), 0.45) calc(c * 0.8) h)`. Tested: Vodafone 4.6 : 1, Brightline 5.2 : 1; purple and blue unchanged.
 
@@ -363,6 +371,59 @@ Contrast (: 1):
 | `ON_DARK` on `#1A1A1A` | 11.7 | 11.8 | 11.3 | 11.9 |
 
 Bold: under 4.5 today; the value after → is with rule 6.4.5.
+
+### 6.6 Dark background
+
+For an Ask bar with **Background → Dark**, or an Ask button with **On a dark
+background** on. The customer's page is dark, so the launcher turns
+**see-through and light-on-dark**: white is laid over their background
+instead of covering it, and the accent shows only where it already stands
+out.
+
+![Ask bar on a dark background](images/onpage/ask-bar-dark.png)
+
+**Ask bar on dark**
+
+| Part | Light page | Dark background |
+|---|---|---|
+| Bar fill | white | **white 8%** over the page (`rgba(255,255,255,.08)`) |
+| Bar border | `BAR_EDGE` | **white 22%** today. **Build: white 45%**, so the field's edge is ≥ 3 : 1 (WCAG 1.4.11) |
+| Icon | `ACCENT` | `ON_DARK` (light shade of the accent) |
+| Typed text | `INK` | **white** |
+| Placeholder | `HINT` | **white 70%** |
+| Send button | `ACCENT` fill, `ON_ACCENT` arrow | **unchanged** |
+| Focus ring | accent 25% | white 25% |
+| Suggestions, rest | `CHIP` fill, `INK` text, no border | **no fill**, **white** text, 1px **white 25%** border |
+| Suggestions, hover | `CHIP_HOVER` fill + `CHIP_EDGE` border | **Build:** white 8% fill + white 40% border |
+| "Continue in chat ↗" | `INK` | `ON_DARK` |
+| Thinking lines | `CHIP` | white 14% |
+| Divider above the answer | warm grey | white 14% |
+
+**Ask button on dark**
+
+| Variant | Light page | On a dark background |
+|---|---|---|
+| Filled | `ACCENT` fill, `ON_ACCENT` label and icon | **unchanged** |
+| Stroke | 1.5px `INK` border, `INK` label and icon | 1.5px **`ON_DARK`** border, **`ON_DARK`** label and icon |
+
+**Rules**
+
+1. **Add white, don't paint.** On dark, surfaces are white at a low opacity over the customer's background, so their colour shows through. Never a solid grey or a dark accent tint.
+2. **Text is white** (typed text, suggestions). **Accent-coloured text, icons and strokes become `ON_DARK`**: the accent at lightness 0.88, still the brand's hue, light enough to read.
+3. **Accent fills stay.** The send button and Filled button keep `ACCENT` + `ON_ACCENT`; a bright accent already stands out on dark.
+4. **Never the raw accent for text or icons on dark.** A dark accent (navy, purple) disappears on a dark page.
+5. **Opacity scale for white:** 8% fills · 14% dividers and loading · 22–25% borders at rest · 40–45% borders that must be seen (field edge, hover) · 70% secondary text · 100% primary text.
+6. **When to use Dark:** only when white text on the customer's background is **≥ 9 : 1** (very dark: near-black, deep navy, deep teal). Below that, the 70% placeholder falls under 4.5 : 1; use Background None or Section instead.
+
+**Checked** (: 1) on Brightline's teal band `#234B63`, a near-black `#1A1A1A` and a dark grey `#3A3A3A`:
+
+| Pair | Teal | Near-black | Dark grey |
+|---|---|---|---|
+| White on the page | 9.3 | 17.4 | 11.4 |
+| White text in the bar | 7.5 | 14.0 | 8.9 |
+| Placeholder (white 70%) in the bar | 4.6 | 7.7 | 5.4 |
+| `ON_DARK` in the bar (purple / Brightline) | 5.0 / 5.1 | 9.4 / 9.6 | 6.0 / 6.1 |
+| Bar border, white 22% → 45% | 1.7 → 3.3 | 1.9 → 4.5 | 1.8 → 3.7 |
 
 ---
 
