@@ -132,7 +132,7 @@ into a green ✓ for 1.5s.
 
 | Control | Spec |
 |---|---|
-| **Tab row** | Label on the left (12.5px), tabs on the right. Tabs **fit their words**: each segment is its text + 10px each side, 28 tall, 12px text; right edges line up down the column. Track `#F4F4F5`, 8px radius, 2px inset. Chosen: white, 600 weight, purple ink, shadow `0 1px 2px rgba(0,0,0,.08)`. Others: muted, 500 |
+| **Tab row** | Label on the left (12.5px), tabs on the right. Tabs **fit their words**: each segment is its text + 10px each side, 28 tall, 12px text; right edges line up down the column. Track **light purple `#F8F4FF`**, 8px radius, 2px inset, no border. Chosen: **white**, 600 weight, text `#6D33AA`, shadow `0 1px 2px rgba(0,0,0,.08)`. Others: transparent, 500 weight, text `#7A6A8C`, `#4A3A5C` on hover. Same look as the Design page's Launcher / Messenger tabs |
 | **ⓘ tooltip** | 14px `Info` icon after the label, `#B8B8B8`. Hover shows a dark tip above (`#333`, 11px white, max 250 wide). No explanation lines under controls |
 | **Toggle** | the Design page's small switch |
 | **Field** | 36 tall, 1px `#E5E5E5`, 8px radius |
