@@ -108,7 +108,7 @@ function SegRow<T extends string>({ label, info, w, value, onChange, options }: 
           )}
         </span>
         {/* tabs fit their words (w is kept for callers, unused) */}
-        <div className="shrink-0" data-w={w}><Seg compact value={value} onChange={onChange} options={options.map(({ v, label }) => ({ v, label }))} /></div>
+        <div className="shrink-0" data-w={w}><Seg compact tint value={value} onChange={onChange} options={options.map(({ v, label }) => ({ v, label }))} /></div>
       </div>
     </div>
   );

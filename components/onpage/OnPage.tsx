@@ -218,15 +218,17 @@ export const Hint = ({ children }: { children: ReactNode }) => <p className="mt-
 export function Field({ value, onChange, placeholder, mono }: { value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean }) {
   return <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`h-9 w-full rounded-lg border px-3 text-[13px] outline-none placeholder:text-[#B5B5BD] focus:border-[#C9C9C9] ${mono ? "font-mono text-[12px]" : ""}`} style={{ borderColor: OFF_BORDER, color: INK }} />;
 }
-export function Seg<T extends string>({ value, onChange, options, compact }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[]; compact?: boolean }) {
+export function Seg<T extends string>({ value, onChange, options, compact, tint }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[]; compact?: boolean; tint?: boolean }) {
   const cur = options.find((o) => o.v === value);
   return (
     <div>
-      <div className="flex rounded-lg p-0.5" style={{ background: "#F4F4F5" }}>
+      {/* tint: as the Design page's Launcher / Messenger tabs, a light purple
+          track with the chosen tab in white */}
+      <div className="flex rounded-lg p-0.5" style={{ background: tint ? "#F8F4FF" : "#F4F4F5" }}>
         {options.map(({ v, label }) => {
           const on = value === v;
           return (
-            <button key={v} onClick={() => onChange(v)} className={`${compact ? "h-7 flex-auto whitespace-nowrap px-2.5" : "h-8 flex-1"} rounded-md text-[12px] transition-colors`} style={{ background: on ? "white" : "transparent", color: on ? ON_INK : MUTED, fontWeight: on ? 600 : 500, boxShadow: on ? "0 1px 2px rgba(0,0,0,0.08)" : undefined }}>
+            <button key={v} onClick={() => onChange(v)} className={`${compact ? "h-7 flex-auto whitespace-nowrap px-2.5" : "h-8 flex-1"} rounded-md text-[12px] transition-colors ${tint && !on ? "hover:!text-[#4A3A5C]" : ""}`} style={{ background: on ? "white" : "transparent", color: on ? (tint ? "#6D33AA" : ON_INK) : tint ? "#7A6A8C" : MUTED, fontWeight: on ? 600 : 500, boxShadow: on ? "0 1px 2px rgba(0,0,0,0.08)" : undefined }}>
               {label}
             </button>
           );
