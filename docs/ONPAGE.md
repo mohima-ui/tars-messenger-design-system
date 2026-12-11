@@ -276,6 +276,55 @@ shadow `0 2px 6px rgba(20,20,40,.06), 0 24px 60px -18px rgba(20,20,40,.32)`.
 | **Continue** | Picks up the visitor's current conversation, if any |
 | Start new | A fresh conversation on every click; each counts toward the plan |
 
+### 5.9 On a phone
+
+Under **640px** wide (the messenger's own phone breakpoint). The settings are the same; a few behave differently
+because of the small screen and the keyboard. Try it locally:
+http://localhost:3000/onpage/mobile (390 × 844).
+
+| The page | Floating: full screen | Element: in the slot |
+|---|---|---|
+| ![Ask bar on a phone](images/onpage/phone-page.png) | ![Messenger full screen on a phone](images/onpage/phone-floating.png) | ![Chat in the page slot on a phone](images/onpage/phone-element.png) |
+
+**Ask bar**
+
+| Part | On a phone |
+|---|---|
+| Width | Always the **full width** of the page's content (the page's own margins, 16px in the lab). *Fill the container* doesn't apply |
+| Height | Small **44** (not 40), Medium 48, Large 56. Nothing tappable under 44 |
+| Text | **16px** for the placeholder and for every field the visitor types in, including the messenger's. Under 16px, iPhones zoom the page in on focus |
+| Tap | **Doesn't type on the page.** A tap opens the messenger (per Opens) with the message field focused and the keyboard up, so the keyboard never covers a small bar. The bar is a button styled as a field, `aria-label` "Ask {brand} a question" |
+| Suggestions | **Stacked**: they wrap onto as many rows as they need, left-aligned, 8px apart, 36 tall, 14px. *Alignment* doesn't apply. A tap opens the messenger with that question sent |
+| Section / Dark | As desktop (§5.2, §6.6), panel padding 16 |
+
+**Ask button**
+
+| Part | On a phone |
+|---|---|
+| Height | Small **44**, Medium 48, Large 56 |
+| Width | Hugs its label; *Fill the container* makes it full width, as desktop |
+
+**Your element** — the customer's own link or button; its tap area should be
+at least **44** tall (the lab pads the link to 44).
+
+**Opens**
+
+| Opens | On a phone |
+|---|---|
+| **Floating** | The messenger is a **full-screen sheet** (100% wide, `100dvh` tall, no corners, no shadow). It **grows out of the tapped launcher** to full screen: position, size and corner radius (24 → 0), opacity 0.6 → 1, **420ms `cubic-bezier(0.16, 1, 0.3, 1)`**. Reduced motion: a 150ms fade. × closes it and returns the visitor to the **same scroll position**. **Build:** focus goes back to the launcher (not in the lab) |
+| Element | The chat opens **in the customer's slot**, `min(520px, 100dvh − header − 24px)` tall, rounded **panel**. The page scrolls smoothly so the slot's top sits **12px under the site's sticky header**. The slot is the customer's: nothing else on the page moves |
+
+**Floating launcher**
+
+| Setting | On a phone |
+|---|---|
+| **Hand-off** | As desktop: the corner launcher hides while the on-page launcher is on screen |
+| Both | The corner launcher stays, as desktop |
+| Either | The corner launcher **hides while the full-screen messenger is open** |
+
+**Build** (not in the lab): the messenger's own message field is 15px in the
+prototype; make it 16px on phones.
+
 ---
 
 ## 6. Colour: one accent
