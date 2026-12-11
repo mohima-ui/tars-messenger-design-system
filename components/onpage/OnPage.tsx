@@ -15,7 +15,8 @@
    - the ID is type-neutral and lives in Add to site, with the code full width
    - the preview has a device switch and can be clicked to see it open */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
+import { EditorV2 } from "./EditorV2";
 import {
   ArrowLeftRight, ArrowUp, BookOpen, Layers, Replace, Check, ChevronDown, Info, Copy, Mic, MessageCircle, MessageSquareText, MoreHorizontal, Plus, Sparkles, X,
   PanelBottom, Crosshair, AppWindow, LayoutTemplate, RefreshCw,
@@ -24,17 +25,52 @@ import {
 export const INK = "#333";
 export const MUTED = "#8A8A8A";
 export const FAINT = "#A8A8A8";
-const LINE = "#F0F0F0";
+export const LINE = "#F0F0F0";
 export const ON_BORDER = "#C4A9E8";
 export const ON_BG = "#F8F4FF";
 export const ON_INK = "#6D33AA";
 export const OFF_BORDER = "#E5E5E5";
 export const ACCENT = "#5B2D9E";
+const DEFAULT_ACCENT = ACCENT;
 
-type Kind = "bar" | "button" | "element";
+/* the composer's colours (as on /onpage/brightline): ONE colour, the accent,
+   at three strengths, all derived so any accent works —
+     the accent itself → send button, composer icon
+     the accent's ink  → chip text, links (deriveShades' L×0.8, clamped .28–.50)
+     lightest tint     → the section background;  a step stronger → the chips
+   The bar is white: borderless on the panel, a light accent edge without it */
+/* all of them from one accent: the messenger's, as set on the Design page */
+export function colorsFor(accent: string) {
+  const a = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : "#5B2D9E";
+  const rel = (L: string, C: string) => `oklch(from ${a} ${L} ${C} h)`;
+  const C_INK = rel("clamp(0.28, calc(l * 0.8), 0.5)", "calc(c * 0.8)");
+  /* the send arrow: white on a dark accent, the ink on a light one */
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  /* on the accent fill a light accent needs a much deeper shade than the ink
+     (the ink is ~3:1 on a yellow; L 0.3 is ~7:1) */
+  const SEND_ARROW = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5 ? "white" : rel("0.3", "calc(c * 0.5)");
+  return {
+    ACCENT: a,
+    C_INK,
+    C_PANEL: rel("0.972", "calc(c * 0.25)"),
+    C_CHIP: rel("0.925", "calc(c * 0.5)"),
+    C_CHIP_HOVER: rel("0.89", "calc(c * 0.65)"),
+    C_CHIP_EDGE: rel("0.78", "calc(c * 0.55)"),
+    C_BAR_EDGE: rel("0.88", "calc(c * 0.35)"),
+    C_HINT: rel("0.55", "0.02"),
+    /* on a dark section: the accent lifted light (deriveShades' dark-mode ink) */
+    C_ON_DARK: rel("0.88", "min(c, 0.09)"),
+    SEND_ARROW,
+  };
+}
+
+/* the Composer's icon choices: the Design page passes in the Launcher's own
+   icon set, so the two pickers are one list */
+export type IconSet = { key: string; label: string; Icon: React.ComponentType<{ className?: string; strokeWidth?: number; style?: React.CSSProperties }>; scale: number }[];
+export type Kind = "bar" | "button" | "element";
 type Click = "open" | "ask" | "voice";
 type Opens = "floating" | "page";
-type At = "spot" | "below" | "element";
+export type At = "spot" | "below" | "element" | "card";
 type Convo = "continue" | "new-question" | "always-new";
 type Corner = "hide" | "both" | "replace";
 export type Launcher = {
@@ -42,7 +78,19 @@ export type Launcher = {
   name: string;
   kind: Kind;
   placeholder: string;
+  /* the Composer's icon (v2): which one, and whether it shows */
+  icon?: string;
+  showIcon?: boolean;
   suggestions: string[];
+  /* where the suggestion chips line up under the bar (v2); centre if unset */
+  chipAlign?: "left" | "center" | "right";
+  /* Composer (v2): a soft accent-tinted panel behind the bar and its answers */
+  panel?: boolean;
+  /* Small card (v2): which side of the launcher it pops out on. Auto (the
+     default) picks the side with room: right, else left, else below */
+  cardSide?: "auto" | "right" | "left" | "top" | "bottom";
+  /* Button (v2): filled with the accent, or an accent stroke */
+  variant?: "fill" | "stroke";
   label: string;
   size: "s" | "m" | "l";
   full: boolean;
@@ -62,7 +110,7 @@ export type Launcher = {
   on: boolean;
 };
 
-const rid = () => Math.random().toString(36).slice(2, 6);
+export const rid = () => Math.random().toString(36).slice(2, 6);
 export const fresh = (n: number): Launcher => ({
   id: `tars_${rid()}`,
   name: `Composer ${n}`,
@@ -101,7 +149,7 @@ export const ONPAGE_INFO = "Put the chat inside your pages: an ask bar in a hero
 
 /* the Style tiles' little pictures, as prod draws them: a bar with a send
    dot, a filled pill, a dashed box. Purple when chosen, grey when not. */
-function StyleArt({ kind, on }: { kind: Kind; on: boolean }) {
+export function StyleArt({ kind, on }: { kind: Kind; on: boolean }) {
   const ink = on ? ON_INK : "#C4C4CC";
   return (
     <span className="mb-0.5 grid h-7 w-12 place-items-center rounded-md border bg-white" style={{ borderColor: "#ECECEF" }}>
@@ -160,17 +208,17 @@ function Tip({ text }: { text: string }) {
     </span>
   );
 }
-const Label = ({ children, info }: { children: ReactNode; info?: string }) => (
+export const Label = ({ children, info }: { children: ReactNode; info?: string }) => (
   <label className="relative mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-[#555]">
     {children}
     {info && <Tip text={info} />}
   </label>
 );
-const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11px] leading-snug" style={{ color: FAINT }}>{children}</p>;
+export const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11px] leading-snug" style={{ color: FAINT }}>{children}</p>;
 export function Field({ value, onChange, placeholder, mono }: { value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean }) {
   return <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`h-9 w-full rounded-lg border px-3 text-[13px] outline-none placeholder:text-[#B5B5BD] focus:border-[#C9C9C9] ${mono ? "font-mono text-[12px]" : ""}`} style={{ borderColor: OFF_BORDER, color: INK }} />;
 }
-export function Seg<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[] }) {
+export function Seg<T extends string>({ value, onChange, options, compact }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; sub?: string }[]; compact?: boolean }) {
   const cur = options.find((o) => o.v === value);
   return (
     <div>
@@ -178,7 +226,7 @@ export function Seg<T extends string>({ value, onChange, options }: { value: T; 
         {options.map(({ v, label }) => {
           const on = value === v;
           return (
-            <button key={v} onClick={() => onChange(v)} className="h-8 flex-1 rounded-md text-[12px] transition-colors" style={{ background: on ? "white" : "transparent", color: on ? ON_INK : MUTED, fontWeight: on ? 600 : 500, boxShadow: on ? "0 1px 2px rgba(0,0,0,0.08)" : undefined }}>
+            <button key={v} onClick={() => onChange(v)} className={`${compact ? "h-7 flex-auto whitespace-nowrap px-2.5" : "h-8 flex-1"} rounded-md text-[12px] transition-colors`} style={{ background: on ? "white" : "transparent", color: on ? ON_INK : MUTED, fontWeight: on ? 600 : 500, boxShadow: on ? "0 1px 2px rgba(0,0,0,0.08)" : undefined }}>
               {label}
             </button>
           );
@@ -238,7 +286,7 @@ export function Row({ label, hint, info, children }: { label: string; hint?: str
     </div>
   );
 }
-function Chips({ items, set }: { items: string[]; set: (v: string[]) => void }) {
+export function Chips({ items, set }: { items: string[]; set: (v: string[]) => void }) {
   const [d, setD] = useState("");
   return (
     <div>
@@ -262,7 +310,9 @@ function Chips({ items, set }: { items: string[]; set: (v: string[]) => void }) 
 }
 
 /* ── the preview: a page skeleton with the launcher in the hero ── */
-function Preview({ l, device }: { l: Launcher; device: "desktop" | "mobile" }) {
+export function Preview({ l, device, icons, accent }: { l: Launcher; device: "desktop" | "mobile"; icons?: IconSet; accent?: string }) {
+  /* the preview wears the messenger's own accent (these shadow the defaults) */
+  const { ACCENT, C_INK, C_PANEL, C_CHIP, C_CHIP_HOVER, C_CHIP_EDGE, C_BAR_EDGE, C_HINT, C_ON_DARK, SEND_ARROW } = colorsFor(accent ?? DEFAULT_ACCENT);
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const go = (text?: string) => {
@@ -272,25 +322,66 @@ function Preview({ l, device }: { l: Launcher; device: "desktop" | "mobile" }) {
   const mobile = device === "mobile";
   const dark = l.dark && l.kind !== "element";
   const hBar = l.size === "s" ? 40 : l.size === "l" ? 56 : 48;
+  /* the icons grow with the bar: 17 / 20 / 21 */
+  const iconPx = l.size === "s" ? 17 : l.size === "l" ? 21 : 20;
+  /* the suggestion chips follow the bar too: text, padding, height, gaps */
+  const chip = l.size === "s" ? { fs: 11.5, px: 10, h: 26, gap: 4, mt: 6 } : l.size === "l" ? { fs: 13.5, px: 14, h: 34, gap: 8, mt: 10 } : { fs: 12.5, px: 12, h: 30, gap: 6, mt: 8 };
   const inline = open && l.opens === "page";
   const panelH = l.height === "s" ? 220 : l.height === "l" ? 360 : 290;
+  /* Composer · Below it: no chat window. The question stays in the bar, the
+     answer is plain text under it, then follow-up chips (as recovery.com) */
+  const answering = inline && l.at === "below" && l.kind === "bar";
+  const asked = sent ?? (l.suggestions[0] || "What can you help with?");
+  const chipRow = (items: string[], onPick: (s: string) => void) => (
+    <div style={{ marginTop: chip.mt, gap: chip.gap }} className={`flex flex-wrap ${l.chipAlign === "left" ? "justify-start" : l.chipAlign === "right" ? "justify-end" : "justify-center"}`}>
+      {items.map((s) => (
+        /* as the corner composer's chips: a light wash of the accent at rest
+           (9% on white), a little more on hover (14%) with a thin accent ring,
+           more on press (26%). Solid, so they read on any page */
+        <button
+          key={s}
+          onClick={() => onPick(s)}
+          className={`rounded-full border transition-colors duration-200 ease-out ${dark ? "" : "border-transparent bg-[var(--chip)] hover:border-[var(--chip-edge)] hover:bg-[var(--chip-hover)]"}`}
+          style={{ ["--chip" as string]: C_CHIP, ["--chip-hover" as string]: C_CHIP_HOVER, ["--chip-edge" as string]: C_CHIP_EDGE, fontSize: chip.fs, height: chip.h, padding: `0 ${chip.px}px`, /* Fill the container: chips share each row's width; a chip that doesn't fit wraps */ flex: l.full ? "1 1 auto" : undefined, whiteSpace: "nowrap", borderColor: dark ? "rgba(255,255,255,0.25)" : undefined, color: dark ? "white" : C_INK }}
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  );
   const bar = (
     <div className="mx-auto" style={{ width: l.full ? "100%" : mobile ? "100%" : 420 }}>
-      <div className="flex items-center gap-2 rounded-full border pl-4 pr-1.5 shadow-sm" style={{ height: hBar, background: dark ? "rgba(255,255,255,0.08)" : "white", borderColor: dark ? "rgba(255,255,255,0.2)" : "#E5E5EA" }}>
-        <Sparkles className="size-4 shrink-0" style={{ color: dark ? "#C9B6EE" : ACCENT }} />
-        <span className="flex-1 truncate text-left text-[13px]" style={{ color: dark ? "rgba(255,255,255,0.75)" : "#6B6B75" }}>{l.placeholder || "Ask me anything…"}</span>
-        <button onClick={() => go()} className="grid shrink-0 place-items-center rounded-full text-white" style={{ background: ACCENT, width: hBar - 10, height: hBar - 10 }}><ArrowUp className="size-4" /></button>
+      <div className="flex items-center gap-2 rounded-full border pl-4 pr-1.5" style={{ height: hBar, background: dark ? "rgba(255,255,255,0.08)" : "white", borderColor: dark ? "rgba(255,255,255,0.2)" : l.panel ? "transparent" : C_BAR_EDGE }}>
+        {l.showIcon !== false && (() => {
+          const m = icons?.find((i) => i.key === (l.icon ?? "sparkles"));
+          if (!m) return <Sparkles className="shrink-0" style={{ width: iconPx, height: iconPx, color: dark ? C_ON_DARK : ACCENT }} />;
+          const px = Math.round(iconPx * m.scale);
+          return <m.Icon className="shrink-0" strokeWidth={1.6} style={{ width: px, height: px, color: dark ? C_ON_DARK : ACCENT }} />;
+        })()}
+        <span className="flex-1 truncate text-left text-[13px]" style={{ color: answering ? (dark ? "white" : INK) : dark ? "rgba(255,255,255,0.75)" : C_HINT }}>{answering ? asked : l.placeholder || "Ask me anything…"}</span>
+        {answering && <button onClick={() => { setOpen(false); setSent(null); }} aria-label="Clear" className="grid size-6 shrink-0 place-items-center"><X className="size-3.5" style={{ color: dark ? "rgba(255,255,255,0.6)" : MUTED }} /></button>}
+        <button onClick={() => go()} className="grid shrink-0 place-items-center rounded-full" style={{ background: ACCENT, color: SEND_ARROW, width: hBar - 10, height: hBar - 10 }}><ArrowUp style={{ width: iconPx - 2, height: iconPx - 2 }} /></button>
       </div>
-      {l.suggestions.length > 0 && (
-        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-          {l.suggestions.map((s) => <button key={s} onClick={() => go(s)} className="rounded-full border px-3 py-1 text-[12px]" style={{ borderColor: dark ? "rgba(255,255,255,0.25)" : "#E5E5EA", color: dark ? "white" : INK }}>{s}</button>)}
+      {answering ? (
+        <div className="mt-3 text-left" style={{ animation: "op-up 260ms cubic-bezier(0.16,1,0.3,1) both" }}>
+          <p className="px-1 text-[14px] leading-relaxed" style={{ color: dark ? "white" : INK }}>Good question. Here's a short answer, right on the page — ask a follow-up, or continue in the chat for more.</p>
+          {chipRow(["Tell me more", "How much does it cost?", "How do I start?"], (s) => setSent(s))}
+          <div className="mt-2 text-right text-[12px] font-medium" style={{ color: dark ? C_ON_DARK : C_INK }}>Continue in chat ↗</div>
         </div>
-      )}
+      ) : l.suggestions.length > 0 && chipRow(l.suggestions, (s) => go(s))}
     </div>
   );
   const button = (
-    <button onClick={() => go()} className="mx-auto flex items-center justify-center gap-2 rounded-full font-medium text-white" style={{ background: ACCENT, height: hBar, width: l.full ? "100%" : undefined, padding: l.full ? undefined : "0 22px", fontSize: l.size === "l" ? 15 : 13.5 }}>
-      {l.click === "voice" ? <Mic className="size-4" /> : <Sparkles className="size-4" />} {l.label || "Ask us"}
+    <button onClick={() => go()} className="mx-auto flex items-center justify-center gap-2 rounded-full font-medium" style={{ ...(l.variant === "stroke" ? { background: "transparent", border: `1.5px solid ${dark ? C_ON_DARK : C_INK}`, color: dark ? C_ON_DARK : C_INK } : { background: ACCENT, color: SEND_ARROW }), height: hBar, width: l.full ? "100%" : undefined, padding: l.full ? undefined : "0 22px", fontSize: l.size === "l" ? 15 : 13.5 }}>
+      {l.showIcon !== false && (() => {
+        /* the picked icon, sized with the button */
+        const bx = l.size === "s" ? 14 : l.size === "l" ? 18 : 16;
+        const m = icons?.find((i) => i.key === (l.icon ?? "sparkles"));
+        if (!m) return <Sparkles className="shrink-0" style={{ width: bx, height: bx }} />;
+        const px = Math.round(bx * m.scale);
+        return <m.Icon className="shrink-0" strokeWidth={1.8} style={{ width: px, height: px }} />;
+      })()}
+      {l.label || "Ask us"}
     </button>
   );
   const element = (
@@ -314,7 +405,11 @@ function Preview({ l, device }: { l: Launcher; device: "desktop" | "mobile" }) {
       <div className="m-2 h-9 rounded-full bg-[#F4F4F5]" />
     </div>
   );
-  const trigger = l.kind === "bar" ? bar : l.kind === "button" ? button : element;
+  /* section background: the bar (and its answer) in a soft panel of the accent */
+  const barIn = l.panel && !dark ? (
+    <div className="mx-auto rounded-3xl p-5" style={{ width: l.full ? "100%" : mobile ? "100%" : 460, background: C_PANEL }}>{bar}</div>
+  ) : bar;
+  const trigger = l.kind === "bar" ? barIn : l.kind === "button" ? button : element;
   /* the corner launcher: hidden while this launcher is on screen, or both */
   const corner = l.corner === "both" && !(open && l.opens === "floating");
   return (
@@ -327,8 +422,14 @@ function Preview({ l, device }: { l: Launcher; device: "desktop" | "mobile" }) {
         <div className="mx-auto h-4 w-1/2 rounded" style={{ background: dark ? "#34344A" : "#EEEEF1" }} />
         <div className="mx-auto mt-2.5 h-2.5 w-2/3 rounded" style={{ background: dark ? "#2C2C40" : "#F2F2F4" }} />
         <div className="mx-auto mb-6 mt-2 h-2.5 w-1/2 rounded" style={{ background: dark ? "#2C2C40" : "#F2F2F4" }} />
-        {inline && l.at === "spot" ? chat : trigger}
-        {inline && l.at === "below" && <div className="mt-3">{chat}</div>}
+        {inline && l.at === "spot" ? chat : inline && l.at === "card" ? (
+          /* small card: pops out beside the launcher; the launcher stays put */
+          <div className="relative mx-auto w-fit">
+            {trigger}
+            <div className={`absolute z-10 w-[260px] text-left ${{ right: "left-full top-1/2 ml-3 -translate-y-1/2", left: "right-full top-1/2 mr-3 -translate-y-1/2", top: "bottom-full left-1/2 mb-3 -translate-x-1/2", bottom: "top-full left-1/2 mt-3 -translate-x-1/2" }[!l.cardSide || l.cardSide === "auto" ? (mobile ? "bottom" : "right") : l.cardSide]}`} style={{ animation: "op-up 260ms cubic-bezier(0.16,1,0.3,1) both" }}>{chat}</div>
+          </div>
+        ) : trigger}
+        {inline && l.at === "below" && l.kind !== "bar" && <div className="mt-3">{chat}</div>}
       </div>
       <div className={`mx-6 mt-5 grid gap-3 ${mobile ? "grid-cols-1" : "grid-cols-3"}`}>
         {[0, 1, 2].slice(0, mobile ? 1 : 3).map((k) => <div key={k} className="h-20 rounded-xl bg-[#F4F4F6]" />)}
@@ -365,7 +466,7 @@ export function Editor({ start, onSave, onClose, isNew }: { start: Launcher; onS
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/30 p-6" onClick={onClose}>
       <style>{`@keyframes op-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }`}</style>
-      <div onClick={(e) => e.stopPropagation()} className="flex h-[min(760px,calc(100vh-48px))] w-[min(1160px,100%)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="flex h-[min(720px,calc(100vh-48px))] w-[min(1000px,100%)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* header: the name, as prod */}
         <div className="flex h-14 shrink-0 items-center gap-3 border-b px-5" style={{ borderColor: LINE }}>
           {/* the name, edited right in the heading */}
@@ -709,7 +810,7 @@ export function useOnPageList() {
   return [list, setList] as const;
 }
 
-export function OnPageList({ list, setList, onSaved }: { list: Launcher[]; setList: (f: (xs: Launcher[]) => Launcher[]) => void; onSaved?: () => void }) {
+export function OnPageList({ list, setList, onSaved, v2, icons, accent }: { list: Launcher[]; setList: (f: (xs: Launcher[]) => Launcher[]) => void; onSaved?: () => void; v2?: boolean; icons?: IconSet; accent?: string }) {
   const [editing, setEditing] = useState<{ l: Launcher; isNew: boolean } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   /* the ⋯ menu closes on a click anywhere outside it, or on Escape */
@@ -750,7 +851,7 @@ export function OnPageList({ list, setList, onSaved }: { list: Launcher[]; setLi
                             [
                               ["Edit", () => setEditing({ l, isNew: false })],
                               ["Duplicate", () => setList((xs) => [...xs, { ...l, id: `tars_${rid()}`, name: `${l.name} copy`, status: "waiting" }])],
-                              ["Get code", () => setEditing({ l, isNew: false })],
+                              ...(v2 ? [] : [["Get code", () => setEditing({ l, isNew: false })]]),
                               ["Delete", () => setList((xs) => xs.filter((x) => x.id !== l.id))],
                             ] as [string, () => void][]
                           ).map(([t, f]) => (
@@ -763,7 +864,8 @@ export function OnPageList({ list, setList, onSaved }: { list: Launcher[]; setLi
                 ))}
                 <button onClick={() => setEditing({ l: { ...fresh(list.length + 1) }, isNew: true })} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#DCDCDC] text-[12.5px] font-medium text-[#8A8A8A] transition-colors hover:border-[#C4A9E8] hover:bg-[#F8F4FF] hover:text-[#6D33AA]"><Plus className="size-4" /> Add a launcher to your pages</button>
               </div>
-      {editing && <Editor start={editing.l} isNew={editing.isNew} onSave={save} onClose={() => setEditing(null)} />}
+      {editing && v2 && <EditorV2 icons={icons} accent={accent} start={editing.l} isNew={editing.isNew} onSave={save} onClose={() => setEditing(null)} />}
+      {editing && !v2 && <Editor start={editing.l} isNew={editing.isNew} onSave={save} onClose={() => setEditing(null)} />}
     </>
   );
 }

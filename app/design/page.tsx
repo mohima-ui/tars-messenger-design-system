@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles as LucideSparkles, Search as LucideSearch, MessagesSquare as LucideMessagesSquare, Lightbulb as LucideLightbulb, TextSearch as LucideTextSearch, Telescope as LucideTelescope, BrainCircuit as LucideBrainCircuit } from "lucide-react";
 import {
   ConfigurePanel,
   type SuggestionState,
@@ -4249,15 +4250,26 @@ function LauncherControls({
              buttons, their own elements) that open this messenger. Last, as
              its own group, so it never splits the corner launcher's
              settings; each launcher is edited in its own window. */}
-      <OnPageGroup list={onpage} setList={setOnpage} />
+      <OnPageGroup list={onpage} setList={setOnpage} accent={accent} />
     </div>
   );
 }
 
-function OnPageGroup({ list, setList }: { list: OnPageLauncher[]; setList: (f: (xs: OnPageLauncher[]) => OnPageLauncher[]) => void }) {
+/* the icon choices for the on-page Ask bar and Ask button: the Launcher's own set */
+const ONPAGE_ICONS: { key: string; label: string; Icon: MarkComponent; scale: number }[] = [
+  { key: "sparkles", label: "Sparkles", Icon: LucideSparkles as MarkComponent, scale: 0.95 },
+  { key: "search", label: "Search", Icon: LucideSearch as MarkComponent, scale: 0.9 },
+  { key: "conversation", label: "Conversation", Icon: LucideMessagesSquare as MarkComponent, scale: 0.95 },
+  { key: "idea", label: "Idea", Icon: LucideLightbulb as MarkComponent, scale: 0.95 },
+  { key: "text-search", label: "Text search", Icon: LucideTextSearch as MarkComponent, scale: 0.95 },
+  { key: "telescope", label: "Telescope", Icon: LucideTelescope as MarkComponent, scale: 0.95 },
+  { key: "brain", label: "Brain", Icon: LucideBrainCircuit as MarkComponent, scale: 0.95 },
+];
+
+function OnPageGroup({ list, setList, accent }: { list: OnPageLauncher[]; setList: (f: (xs: OnPageLauncher[]) => OnPageLauncher[]) => void; accent: string }) {
   return (
     <Group title="On your pages" info={ONPAGE_INFO} action={<OnPageGuide />}>
-      <OnPageList list={list} setList={setList} />
+      <OnPageList list={list} setList={setList} v2 icons={ONPAGE_ICONS} accent={accent} />
     </Group>
   );
 }
