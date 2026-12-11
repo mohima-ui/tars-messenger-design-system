@@ -256,7 +256,7 @@ Send page context on: the page title and URL go with the conversation.
 
 | Opens | Behaviour |
 |---|---|
-| **Floating** | The messenger window opens bottom right, **growing out of the clicked launcher** (§8) |
+| **Floating** | The messenger window opens bottom right, **growing out of the clicked launcher** (animation in §8) |
 | Element | The messenger opens inside the customer's slot element, filling it. The slot's size is the customer's, so the page doesn't jump |
 
 Messenger window: white, radius **panel** (§7), 1px `rgba(0,0,0,.07)` ring,
@@ -452,6 +452,10 @@ Round look) whatever Corners is set to. Build from this table.
 ---
 
 ## 8. Motion
+
+![The floating messenger growing out of the Ask button](images/onpage/messenger-open.gif)
+
+*Floating open, at real speed: the window grows out of the clicked Ask button into the corner.*
 
 | What | Spec |
 |---|---|
